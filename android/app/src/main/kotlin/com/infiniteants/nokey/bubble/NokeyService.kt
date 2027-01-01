@@ -158,8 +158,8 @@ class NokeyService : AccessibilityService(), Bubble.Listener {
 
     /** Whether the field takes prose: no passwords, numbers, phone numbers or dates. */
     private fun mayType(): Boolean {
-        if (Build.VERSION.SDK_INT >= 33) editor?.let { return Fields.takesProse(it.inputType) }
-        val n = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return true
+        if (Build.VERSION.SDK_INT >= 33) return editor?.let { Fields.takesProse(it.inputType) } ?: false
+        val n = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
         return !n.isPassword && Fields.takesProse(n.inputType)
     }
 
