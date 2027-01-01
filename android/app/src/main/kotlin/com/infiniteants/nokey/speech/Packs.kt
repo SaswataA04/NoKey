@@ -68,11 +68,26 @@ object Packs {
         return f
     }
 
-    private fun unpack(from: InputStream, to: File) {
+    private fun unpack(from: InputStream, to: File, cancelled: () -> Boolean = { false }) {
         val part = File(dir, "${to.name}.part")
         try {
-            GZIPInputStream(from, 1 shl 16).use { i -> part.outputStream().use { i.copyTo(it, 1 shl 16) } }
-            check(part.renameTo(to)) { "cannot write ${to.name}" }
+            GZIPInputStream(from, 1 shl 16).use { i ->
+                part.outputStream().use { o ->
+                    val buf = ByteArray(1 shl 16)
+                    while (true) {
+                        if (cancelled()) throw Stopped()
+                        val n = i.read(buf)
+                        if (n < 0) break
+                        o.write(buf, 0, n)
+                    }
+                }
+            }
+            // Check once more immediately before the atomic install. A stop that wins
+            // this boundary leaves no partially installed model behind.
+            synchronized(downloads) {
+                if (cancelled()) throw Stopped()
+                check(part.renameTo(to)) { "cannot write ${to.name}" }
+            }
         } finally {
             part.delete()
         }
@@ -87,7 +102,7 @@ object Packs {
             var error: String? = null
             try {
                 fetch(p, gz)
-                gz.inputStream().use { unpack(it, File(dir, "$id.tzf")) }
+                unpack(gz.inputStream(), File(dir, "$id.tzf")) { downloads[id] == -1L }
             } catch (_: Stopped) {
             } catch (e: Exception) {
                 Log.w("Nokey", "download of $id failed", e)
@@ -140,7 +155,9 @@ object Packs {
     }
 
     fun stop(id: String) {
-        downloads.replace(id, -1)
+        synchronized(downloads) {
+            downloads.replace(id, -1)
+        }
     }
 
     /** Deletes a downloaded pack and stops listening for its languages. */
