@@ -57,7 +57,9 @@ class Inserter(private val s: NokeyService) {
     /** Android 11 and 12, or a field no keyboard is connected to. */
     private fun paste(text: String, lang: String): Boolean {
         val n = s.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-        if (!n.isEditable || n.isPassword) return false
+        if (!n.isEditable || n.isPassword || !Fields.takesProse(n.inputType)) return false
+        // Android 11/12 may expose the complete focused field text here; it is used only
+        // locally to preserve text on either side of the selection during replacement.
         val old = if (n.isShowingHintText) "" else n.text?.toString().orEmpty()
         val a = n.textSelectionStart.let { if (it in 0..old.length) it else old.length }
         val b = n.textSelectionEnd.let { if (it in 0..old.length) it else old.length }
