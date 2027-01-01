@@ -11,7 +11,7 @@ object Fields {
     /**
      * Unknown (zero) and non-text input types are not assumed to be safe prose fields.
      * This deliberately hides the dictation control in custom fields that do not expose
-     * a useful inputType; users can still use the app's copy/paste flow manually.
+     * a useful inputType, rather than assuming that an unknown field is safe.
      */
     fun takesProse(type: Int) = type != 0 && type and CLASS == TEXT && type and VARIATION !in PASSWORDS
 
