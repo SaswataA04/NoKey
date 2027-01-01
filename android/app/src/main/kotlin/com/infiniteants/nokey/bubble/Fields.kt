@@ -8,8 +8,12 @@ object Fields {
     private val PASSWORDS = setOf(0x80, 0x90, 0xe0) // password, visible password, web password
     private const val MULTILINE = 0x20000 or 0x40000 // MULTI_LINE, IME_MULTI_LINE
 
-    /** 0 is a field that says nothing about itself, such as a terminal's. */
-    fun takesProse(type: Int) = type == 0 || (type and CLASS == TEXT && type and VARIATION !in PASSWORDS)
+    /**
+     * Unknown (zero) and non-text input types are not assumed to be safe prose fields.
+     * This deliberately hides the dictation control in custom fields that do not expose
+     * a useful inputType; users can still use the app's copy/paste flow manually.
+     */
+    fun takesProse(type: Int) = type != 0 && type and CLASS == TEXT && type and VARIATION !in PASSWORDS
 
     fun multiline(type: Int) = type and CLASS == TEXT && type and MULTILINE != 0
 }
