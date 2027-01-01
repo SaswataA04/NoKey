@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs a command in the Nokey toolchain container, as you, from the project root:
+#   tool/dev flutter analyze
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cache="${NOKEY_CACHE:-$HOME/.cache/nokey-dev}"
+mkdir -p "$cache"
+docker image inspect nokey-dev >/dev/null 2>&1 || docker build -t nokey-dev -f "$root/tool/Dockerfile" "$root/tool"
+# While working on the app, a container left running keeps Gradle warm:
+#   docker run -d --rm --init --name nokey-run -u "$(id -u):$(id -g)" -v "$PWD:/app" -v ~/.cache/nokey-dev:/home/dev nokey-dev sleep infinity
+if [[ -n "$(docker ps -q -f name='^nokey-run$')" ]]; then exec docker exec -w /app nokey-run "$@"; fi
+exec docker run --rm --init -u "$(id -u):$(id -g)" -v "$root:/app" -v "$cache:/home/dev" -w /app nokey-dev "$@"

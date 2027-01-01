@@ -1,0 +1,30 @@
+<!doctype html>
+
+<meta charset="utf-8">
+<style>
+	@font-face { font-family: Instrument; src: url(../assets/fonts/InstrumentSans.ttf); font-weight: 400 700; }
+	* { box-sizing: border-box; margin: 0; }
+	body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #111215; color: #f2f1ee; font-family: Instrument; }
+	.name { position: absolute; left: 64px; top: 52px; font-size: 38px; font-weight: 600; letter-spacing: -.6px; color: #ff6b4a; }
+	h1 { position: absolute; left: 60px; top: 108px; font-size: 98px; line-height: 1; font-weight: 600; letter-spacing: -4px; white-space: nowrap; }
+	p { position: absolute; left: 64px; top: 226px; font-size: 34px; letter-spacing: -.4px; color: #b4b5bc; white-space: nowrap; }
+	.key { position: absolute; width: 108px; height: 118px; border-radius: 24px; background: #202127; box-shadow: 0 6px 0 #08090a; color: #5d5e67; font-size: 40px; font-weight: 500; display: grid; place-items: center; }
+	svg { position: absolute; }
+</style>
+<div class="name">Nokey</div>
+<h1>Speak instead of typing.</h1>
+<p>In any Android app. Open source, free and completely offline.</p>
+<div id="keys"></div>
+<script>
+	const rows = [["QWERTYUIOP", 0], ["ASDFGHJKL", 60], ["ZXCVBNM", 180]];
+	let html = "";
+	rows.forEach(([letters, x], r) => [...letters].forEach((l, i) => {
+		const left = x + i * 120 + 6, top = 326 + r * 134;
+		if (l !== "K") html += `<div class="key" style="left:${left}px;top:${top}px">${l}</div>`;
+		// The launcher icon in place of the K.
+		else html += `<svg viewBox="31 30 46 50" width="118" height="128" style="left:${left - 5}px;top:${top - 4}px">
+			<rect x="31" y="32" width="46" height="48" rx="11" fill="#B8401F"/><rect x="31" y="30" width="46" height="48" rx="11" fill="#FF6B4A"/>
+			<path d="M41 51v6M47.5 46v16M54 41v26M60.5 46v16M67 51v6" fill="none" stroke="#17181C" stroke-width="3.6" stroke-linecap="round"/></svg>`;
+	}));
+	keys.innerHTML = html;
+</script>
