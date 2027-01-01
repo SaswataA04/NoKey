@@ -20,9 +20,9 @@ The internet connection is used to download language packs.
 
 The service does not inspect general screen content. It does inspect the focused editable field when needed to determine
 whether dictation is appropriate and to insert text. On Android 13 and newer, insertion uses the input connection and
-requests only the text surrounding the cursor. On Android 11 and 12, the accessibility fallback may retrieve the full
-text of the focused editable field so it can preserve text before and after the current selection when replacing the
-field contents. This access is local to the device and is not uploaded.
+requests only the text surrounding the cursor. On Android 11 and 12, and on newer Android versions when no input connection is available, the accessibility
+fallback may retrieve the full text of the focused editable field so it can preserve text before and after the current
+selection when replacing the field contents. This access is local to the device and is not uploaded.
 
 Password and non-text fields are blocked. Fields with an unknown or unsupported input type are hidden by default rather
 than assumed to be safe.
@@ -89,7 +89,8 @@ The repository secrets are `NOKEY_KEYSTORE_BASE64`, `NOKEY_KEYSTORE_PASSWORD` an
 - **One accessibility service does it all.** It sees the keyboard's window and draws the button as an accessibility
   overlay (so no "display over other apps" permission). It may use the microphone while another app is in front.
   It inspects the focused field's type and, as described above, may read its text locally to preserve the insertion
-  context. It does not inspect unrelated screen content.
+  context (including on newer Android versions if the input-connection path is unavailable). It does not inspect
+  unrelated screen content.
 - **Typing** goes through the same connection a keyboard uses (Android 13+). On Android 11 and 12 it sets the field's
   text. When neither works, the text goes to the clipboard and the button says so. It is in the app's history too.
 - **Hidden** for passwords, numbers, phone numbers, dates, and unknown or unsupported field types.
