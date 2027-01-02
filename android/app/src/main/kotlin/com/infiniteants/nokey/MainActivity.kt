@@ -158,6 +158,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val MIC = 1
-        "
+        const val PRIVACY = "https://github.com/SaswataA04/NoKey#privacy-and-accessibility"
     }
 }
